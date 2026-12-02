@@ -2,7 +2,6 @@
 using LinguaCommunity.Application.Dtos.Requests;
 using LinguaCommunity.Application.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LinguaCommunity.Api.Controllers;
