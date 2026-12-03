@@ -17,5 +17,5 @@ public class TranslationsController(TranslationsService translationsService): Co
 
     [HttpPost]
     public async Task StartTranslation(TranslateArticleRequest translateArticleRequest, CancellationToken cancellationToken) =>
-        translationsService.StartTranslate(translateArticleRequest, cancellationToken);
+        await translationsService.StartTranslate(translateArticleRequest, cancellationToken);
 }

@@ -9,7 +9,7 @@ public class TranslationsService(
     ITranslationRepository translationRepository)
 {
     public async Task<List<TranslationResponse>> GetTranslations(PageParameters pageParameters, CancellationToken cancellationToken) => throw new NotImplementedException();
-    public void StartTranslate(TranslateArticleRequest translateArticleRequest, CancellationToken cancellationToken) => throw new NotImplementedException();
+    public async Task StartTranslate(TranslateArticleRequest translateArticleRequest, CancellationToken cancellationToken) => throw new NotImplementedException();
 
     internal async Task CreateTasks(Article article, CancellationToken cancellationToken)
     {
