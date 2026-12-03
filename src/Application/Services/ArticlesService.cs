@@ -5,7 +5,6 @@ using LinguaCommunity.Application.Dtos.Responses;
 using LinguaCommunity.Application.Exceptions;
 using LinguaCommunity.Application.Interfaces;
 using LinguaCommunity.Domain.Models.Articles;
-using LinguaCommunity.Domain.Models.Support;
 using LinguaCommunity.Domain.Models.Users;
 using Microsoft.Extensions.Logging;
 
@@ -13,18 +12,21 @@ namespace LinguaCommunity.Application.Services;
 
 public class ArticlesService(
     ILogger<ArticlesService> logger,
-    IUsersRepository userRepository,
+    UsersService usersService,
+    TranslationsService translationService,
+    LanguagesService languagesService,
     IArticlesRepository articlesRepository,
-    TranslationService translationService,
     IUnitOfWork unitOfWork)
 {
     public async Task CreateArticle(Guid authorId, CreateArticleRequest articleData, CancellationToken cancellationToken)
     {
+        var languageId = await languagesService.GetLanguageIdByCode(articleData.LanguageCode, cancellationToken);
+
         var article = new Article(
             authorId: new UserId(authorId),
             title: articleData.Title,
             content: articleData.Content,
-            languageId: new LanguageId(articleData.LanguageId)
+            languageId: languageId
             );
 
         articlesRepository.AddArticle(article);
@@ -40,7 +42,7 @@ public class ArticlesService(
     {
         var articleVoId = new ArticleId(articleId);
 
-        var article = await articlesRepository.ReadArticle(articleVoId, cancellationToken) ??
+        var article = await articlesRepository.GetArticle(articleVoId, cancellationToken) ??
             throw new ArticleNotFoundException(articleId);
 
         if (article.AuthorId.Id != authorId)
@@ -51,17 +53,16 @@ public class ArticlesService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<ArticleDetailResponse> GetArticle(Guid articleId, CancellationToken cancellationToken)
+    public async Task<ArticleDetailResponse> GetArticle(Guid articleId, string langCode, CancellationToken cancellationToken)
     {
         var articleVoId = new ArticleId(articleId);
 
-        var article = await articlesRepository.ReadArticle(articleVoId, cancellationToken) ??
+        var article = await articlesRepository.ReadArticle(articleVoId, langCode, cancellationToken) ??
             throw new ArticleNotFoundException(articleId);
 
-        var author = await userRepository.ReadUserById(article.AuthorId, cancellationToken) ??
-            throw new InvalidOperationException($"Author with ID {article.AuthorId} not found.");
-
-        return article.ToDetailResponse(author);
+        return string.IsNullOrWhiteSpace(article.Content) 
+            ? throw new ArticleTranslateNotFoundException(article) 
+            : article.ToResponse();
     }
 
     public async Task<List<ArticlesItemResponse>> GetArticles(PageParameters pageParameters, CancellationToken cancellationToken = default)
@@ -69,7 +70,7 @@ public class ArticlesService(
         var articles = await articlesRepository.ReadArticles(pageParameters, cancellationToken);
         var articlesAuthorIds = articles.Select(a => a.AuthorId).Distinct().ToList();
 
-        var authors = await userRepository.ReadUsersByIds(articlesAuthorIds, cancellationToken);
+        var authors = await usersService.ReadUsersByIds(articlesAuthorIds, cancellationToken);
 
         if (authors.Count != articlesAuthorIds.Count)
         {

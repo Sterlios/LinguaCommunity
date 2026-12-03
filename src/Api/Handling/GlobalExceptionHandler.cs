@@ -15,6 +15,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
         {
             ArticleNotFoundException =>
                 (StatusCodes.Status404NotFound, "Article not found"),
+            ArticleTranslateNotFoundException => 
+                (StatusCodes.Status404NotFound, "Translate not found for this language."),
             AccessDeniedException =>
                 (StatusCodes.Status403Forbidden, "Access denied"),
             NicknameAlreadyExistsException =>
@@ -23,6 +25,10 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
                 (StatusCodes.Status409Conflict, "Email already exists"),
             InvalidLoginException =>
                 (StatusCodes.Status401Unauthorized, "Invalid email or password."),
+            LanguageExsistsException =>
+                (StatusCodes.Status409Conflict, "Language already exists."),
+            LanguageDisabledException =>
+                (StatusCodes.Status404NotFound, "Language not found."),
             _ =>
                 (StatusCodes.Status500InternalServerError, "Internal server error")
         };
