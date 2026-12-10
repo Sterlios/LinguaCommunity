@@ -40,13 +40,15 @@ if (!builder.Environment.IsProduction())
 
 builder.Services.AddControllers();
 builder.Services.AddLogging();
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 builder.Services.AddScoped<IValidator<LoginRequest>, LoginValidator>();
 builder.Services.AddScoped<IValidator<RegisterRequest>, RegisterValidator>();
 
-builder.Services.AddAuthorization(policy =>
-    policy.AddPolicy(Policies.AdminOnly, p => p.RequireRole(Policies.AllowedAdmin)));
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Policies.AdminOnly, p => p.RequireRole(Policies.AllowedAdmin));
 
 builder.AddApplication();
 builder.AddInfrastructure();
@@ -70,6 +72,7 @@ app.UseExceptionHandler();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();

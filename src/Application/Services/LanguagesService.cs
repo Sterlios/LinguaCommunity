@@ -13,9 +13,16 @@ public class LanguagesService(
 {
     public async Task CreateLanguage(LanguageCreateRequest request, CancellationToken cancellationToken)
     {
-        var language = new Language(request.Code, request.Name, request.NativeName);
-        languageRepository.AddLanguage(language, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            var language = new Language(request.Code, request.Name, request.NativeName);
+            languageRepository.AddLanguage(language, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch // TODO: отлавливать конкретное исключение
+        {
+            throw new LanguageExsistsException(request.Code);
+        }
     }
 
     public async Task<List<LanguageResponse>> GetEnabledLanguages(CancellationToken cancellationToken)
@@ -49,5 +56,16 @@ public class LanguagesService(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    internal async Task<LanguageId> GetLanguageIdByCode(string languageCode, CancellationToken cancellationToken)
+    {
+        var language = await languageRepository.GetLanguageByCode(languageCode, cancellationToken) 
+            ?? throw new LanguageNotFoundException(languageCode);
+
+        if (!language.IsEnabled)
+            throw new LanguageDisabledException(language);
+
+        return language.Id;
     }
 }

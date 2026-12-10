@@ -12,22 +12,22 @@ namespace LinguaCommunity.Api.Controllers;
 public class ArticlesController(ArticlesService service): ControllerBase
 {
     [HttpGet]
-    public async Task<List<ArticlesItemResponse>> GetArticles(PageParameters pageParameters, CancellationToken cancellationToken = default) =>
+    public async Task<List<ArticlesItemResponse>> GetArticles([FromQuery] PageParameters pageParameters, CancellationToken cancellationToken = default) =>
         await service.GetArticles(pageParameters, cancellationToken);
 
     [HttpGet("{id}")]
-    public async Task<ArticleDetailResponse> GetArticle(Guid id, CancellationToken cancellationToken = default) =>
-        await service.GetArticle(id, cancellationToken);
+    public async Task<ArticleDetailResponse> GetArticle(Guid id, [FromQuery] string langCode, CancellationToken cancellationToken = default) =>
+        await service.GetArticle(id, langCode, cancellationToken);
 
     [HttpPost]
     [Authorize]
-    public async Task<IActionResult> CreateArticle(CreateArticleRequest article, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> CreateArticle(CreateArticleRequest articleData, CancellationToken cancellationToken = default)
     {
         var userId = Guid.Parse(User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value ?? "");
 
         await service.CreateArticle(
             authorId: userId,
-            articleData: article,
+            articleData: articleData,
             cancellationToken);
 
         return Created();
