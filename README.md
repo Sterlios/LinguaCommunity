@@ -240,3 +240,8 @@ Check the **Actions** tab for the actual status of CI runs.
 ## Project Status
 
 The project is in its initial setup stage. Features listed in the MVP and engineering sections describe the intended implementation, not functionality already available in the current scaffold.
+
+## Development Documentation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution instructions and links to the development guidelines.
+
