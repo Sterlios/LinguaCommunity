@@ -10,7 +10,7 @@ namespace LinguaCommunity.Infrastructure.Persistense;
 public class ArticlesContext(DbContextOptions<ArticlesContext> options): DbContext(options), IUnitOfWork
 {
     public DbSet<Article> Articles { get; set; }
-    public DbSet<Translation> Translations { get; set; }
+    public DbSet<TranslatedArticle> Translations { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Language> Languages { get; internal set; }
 

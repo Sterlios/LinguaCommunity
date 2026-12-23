@@ -5,6 +5,6 @@ namespace LinguaCommunity.Infrastructure.Persistense.Repositories;
 
 public class TranslationsRepository(ArticlesContext context): ITranslationRepository
 {
-    public void AddTranslation(Translation translation) => 
+    public void AddTranslation(TranslatedArticle translation) => 
         context.Translations.Add(translation);
 }

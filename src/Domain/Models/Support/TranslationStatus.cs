@@ -1,6 +1,6 @@
 ﻿namespace LinguaCommunity.Domain.Models.Support;
 
-public enum TaskStatus
+public enum TranslationStatus
 {
     Pending,
     InProgress,

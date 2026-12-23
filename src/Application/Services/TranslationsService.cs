@@ -20,7 +20,7 @@ public class TranslationsService(
         {
             if (targetLanguage.Id != article.LanguageId && targetLanguage.IsEnabled)
             {
-                var translation = new Translation(article, targetLanguage.Id);
+                var translation = new TranslatedArticle(article, targetLanguage.Id);
                 translationRepository.AddTranslation(translation);
             }
         }

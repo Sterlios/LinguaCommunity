@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace LinguaCommunity.Infrastructure.Persistense.Configurations.Articles;
 
-public class TranslationConfiguration: IEntityTypeConfiguration<Translation>
+public class TranslationConfiguration: IEntityTypeConfiguration<TranslatedArticle>
 {
-    public void Configure(EntityTypeBuilder<Translation> builder)
+    public void Configure(EntityTypeBuilder<TranslatedArticle> builder)
     {
         builder.ToTable("Translations", nameof(Schema.Translations));
 
@@ -16,7 +16,7 @@ public class TranslationConfiguration: IEntityTypeConfiguration<Translation>
         builder.Property(a => a.Id)
             .HasConversion(
                 id => id.Id,
-                value => new TranslationId(value))
+                value => new TranslatedArticleId(value))
             .ValueGeneratedNever();
 
         builder.Property(a => a.Title)
@@ -31,7 +31,7 @@ public class TranslationConfiguration: IEntityTypeConfiguration<Translation>
             .IsRequired()
             .HasConversion(
                 status => status.ToString(),
-                value => Enum.Parse<Domain.Models.Support.TaskStatus>(value));
+                value => Enum.Parse<Domain.Models.Support.TranslationStatus>(value));
 
         builder.HasOne<Article>()
             .WithMany()

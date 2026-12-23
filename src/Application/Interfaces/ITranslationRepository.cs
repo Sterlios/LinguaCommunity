@@ -4,5 +4,5 @@ namespace LinguaCommunity.Application.Interfaces;
 
 public interface ITranslationRepository
 {
-    void AddTranslation(Translation translation);
+    void AddTranslation(TranslatedArticle translation);
 }
